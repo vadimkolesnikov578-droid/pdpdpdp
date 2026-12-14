@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#170e24">
+<title>Our Little Date 💗</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#170e24;--pink:#ff77b7;--lav:#b99aff;--cream:#fff2fa;--muted:#c9b9d4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#45264f 0,#21132f 45%,#120b1b 100%);color:var(--cream);font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+main{max-width:520px;margin:auto;padding:24px 20px 36px;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+.screen{display:none;animation:in .45s ease}.screen.active{display:block}@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.kicker{text-transform:uppercase;letter-spacing:.18em;color:#d9b8e9;font-size:11px;text-align:center}.title{text-align:center;font-size:clamp(30px,8vw,42px);line-height:1.08;margin:14px 0}.sub{text-align:center;color:var(--muted);line-height:1.55;font-size:15px}
+.panel{background:#ffffff0d;border:1px solid #ffffff22;border-radius:26px;padding:22px;box-shadow:0 20px 70px #08040c66;backdrop-filter:blur(14px);margin:22px 0}
+button,.choice{font:inherit;border:0;border-radius:16px;padding:15px 18px;background:linear-gradient(135deg,#ff80bd,#b38cff);color:#28132f;font-weight:750;width:100%;cursor:pointer;box-shadow:0 8px 26px #ff77b733}
+button.secondary{background:#ffffff12;color:var(--cream);border:1px solid #ffffff2a;box-shadow:none}
+.actions{display:grid;gap:12px;margin-top:22px}.heart{font-size:76px;text-align:center;filter:drop-shadow(0 0 25px #ff5fa8)}
+.glass{height:245px;border-radius:24px;position:relative;overflow:hidden;background:linear-gradient(145deg,#ffffff33,#ffffff08);border:1px solid #ffffff66;display:grid;place-items:center;touch-action:pan-y;cursor:pointer}
+.glass:before{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,#ffffff66 48%,transparent 62%);transform:translateX(-100%);animation:shine 3s infinite}
+@keyframes shine{to{transform:translateX(100%)}}
+.glass span{font-size:54px;z-index:1}.glass small{position:absolute;bottom:18px;color:#fff;z-index:1}
+.shard{position:absolute;width:8px;height:80px;background:#ffffffa8;top:50%;left:50%;transform-origin:top;opacity:0;pointer-events:none}
+.glass.broken{animation:crack .35s ease forwards}.glass.broken .shard{opacity:1;animation:fly .7s ease-out forwards}
+@keyframes crack{to{opacity:.15;transform:scale(1.05)}}@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.pill{display:inline-block;border:1px solid #ffffff2b;border-radius:99px;padding:7px 12px;color:#e8d8ef;font-size:12px;margin:4px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+input,select{width:100%;padding:14px;border-radius:14px;border:1px solid #ffffff2b;background:#241630;color:white;font:inherit;margin-top:8px}
+label{display:block;color:#e5d7ed;font-size:13px;margin:14px 0 6px}
+.options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.option{padding:16px 10px;border-radius:16px;background:#ffffff0d;border:1px solid #ffffff24;text-align:center;cursor:pointer}.option.selected{border-color:var(--pink);background:#ff77b725;box-shadow:inset 0 0 0 1px var(--pink)}
+.note{text-align:center;color:#bda9c9;font-size:12px;margin-top:18px}.no-wrap{position:relative;min-height:54px}.no-btn{position:absolute;width:42%;right:0;top:0}
+.confetti{font-size:54px;text-align:center;margin:10px}
+</style>
+</head>
+<body>
+<main>
+<section class="screen active" id="s0">
+ <div class="kicker">маленький сюрприз</div><div class="heart">💗</div>
+ <h1 class="title">Для тебя кое-что особенное</h1>
+ <p class="sub">Но сначала придётся пройти маленькое испытание. Готова?</p>
+ <div class="actions"><button onclick="go(1)">Начать приключение ✨</button></div>
+ <p class="note">Our Little Date</p>
+</section>
+<section class="screen" id="s1">
+ <div class="kicker">этап 01 · секрет</div><h1 class="title">Разбей стекло</h1>
+ <p class="sub">Коснись стекла несколько раз, чтобы открыть послание.</p>
+ <div class="panel"><div class="glass" id="glass" onclick="tapGlass()"><span>💔</span><small>нажми, чтобы разбить</small></div></div>
+ <p class="note" id="hits">Осталось касаний: 4</p>
+</section>
+<section class="screen" id="s2">
+ <div class="kicker">этап 02 · важный вопрос</div><div class="heart">💌</div>
+ <h1 class="title">Ты пойдёшь со мной на свидание?</h1>
+ <p class="sub">Я кое-что придумал. И очень хочу провести этот день вместе.</p>
+ <div class="actions">
+  <button onclick="go(3)">ДА! ❤️</button>
+  <div class="no-wrap"><button class="secondary no-btn" id="noBtn" onpointerenter="runAway()" onclick="runAway()">Нет 🙃</button></div>
+ </div>
+</section>
+<section class="screen" id="s3">
+ <div class="kicker">этап 03 · проверка</div><div class="heart">🥹</div>
+ <h1 class="title">Точно-точно?</h1><p class="sub">Отменить это решение уже не получится. Шучу. Почти.</p>
+ <div class="actions"><button onclick="go(4)">Абсолютно точно 💗</button><button class="secondary" onclick="go(2)">Вернуться</button></div>
+</section>
+<section class="screen" id="s4">
+ <div class="kicker">этап 04 · планируем</div><h1 class="title">Когда устроим наше свидание?</h1>
+ <p class="sub">Выбери удобные дату и время.</p>
+ <div class="panel">
+  <label for="date">Дата</label><input id="date" type="date">
+  <label for="time">Время</label><input id="time" type="time" value="17:00">
+ </div><div class="actions"><button onclick="saveDate()">Дальше →</button></div>
+</section>
+<section class="screen" id="s5">
+ <div class="kicker">этап 05 · выбираем настроение</div><h1 class="title">Чем займёмся?</h1>
+ <p class="sub">Можно выбрать несколько вариантов.</p>
+ <div class="options" id="activities">
+  <div class="option" onclick="toggle(this)">🎬<br>Кино</div><div class="option" onclick="toggle(this)">☕<br>Кофейня</div>
+  <div class="option" onclick="toggle(this)">🎳<br>Боулинг</div><div class="option" onclick="toggle(this)">🚶<br>Прогулка</div>
+  <div class="option" onclick="toggle(this)">🍽️<br>Вкусно поесть</div><div class="option" onclick="toggle(this)">🎁<br>Сюрприз</div>
+ </div><div class="actions"><button onclick="finish()">Подтвердить выбор 💞</button></div>
+</section>
+<section class="screen" id="s6">
+ <div class="kicker">это свидание состоится</div><div class="confetti">💗 ✨ 💗</div>
+ <h1 class="title">Тогда это свидание наше!</h1>
+ <p class="sub" id="summary"></p>
+ <div class="panel"><div class="heart">🫶</div><p class="sub">Спасибо, что согласилась. Я уже жду этот день.</p></div>
+ <button onclick="sendResult()">Отправить мой ответ</button>
+ <p class="note" id="sent">Ответ можно отправить в Telegram.</p>
+</section>
+</main>
+<script>
+const tg=window.Telegram?.WebApp; if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#170e24');tg.setBackgroundColor('#170e24')}catch(e){}}
+let hits=4, chosenDate='', chosenTime='', activities=[];
+function go(n){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));document.getElementById('s'+n).classList.add('active');window.scrollTo(0,0)}
+function tapGlass(){if(hits<=0)return;hits--;document.getElementById('hits').textContent=hits?`Осталось касаний: ${hits}`:'Открываем послание…';let g=document.getElementById('glass');if(hits===0){g.classList.add('broken');g.innerHTML='<span>💖</span>';setTimeout(()=>go(2),650)}else{g.style.transform=`rotate(${Math.random()*4-2}deg) scale(${1+(.02*(4-hits))})`}}
+function runAway(){let b=document.getElementById('noBtn'),wrap=b.parentElement;let maxX=Math.max(0,wrap.clientWidth-b.offsetWidth),maxY=75;b.style.right='auto';b.style.left=Math.random()*maxX+'px';b.style.top=(Math.random()*maxY-25)+'px'}
+function saveDate(){chosenDate=document.getElementById('date').value;chosenTime=document.getElementById('time').value;if(!chosenDate){alert('Выбери дату встречи ❤️');return}go(5)}
+function toggle(el){el.classList.toggle('selected');let v=el.innerText.replace('\n',' ');if(activities.includes(v))activities=activities.filter(x=>x!==v);else activities.push(v)}
+function finish(){if(!activities.length){alert('Выбери хотя бы одно занятие 💗');return}let d=new Date(chosenDate+'T00:00:00');let ds=d.toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});document.getElementById('summary').textContent=`Записываем: ${ds} в ${chosenTime}. Наш план: ${activities.join(', ')}.`;go(6)}
+function sendResult(){let payload={date:chosenDate,time:chosenTime,activities};if(tg){tg.sendData(JSON.stringify(payload));document.getElementById('sent').textContent='Ответ отправлен! Можешь закрыть мини-приложение ❤️'}else{let txt=`Мой ответ на свидание ❤️\nДата: ${chosenDate}\nВремя: ${chosenTime}\nПланы: ${activities.join(', ')}`;if(navigator.clipboard)navigator.clipboard.writeText(txt);document.getElementById('sent').textContent='Ответ скопирован. Отправь его Вадиму ❤️'}}
+const today=new Date();document.getElementById('date').min=new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+</script>
+</body></html>
